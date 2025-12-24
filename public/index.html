@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Queue Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            /* خلفية المستشفى السابقة مع تغميق */
+            background: linear-gradient(rgba(10, 10, 10, 0.85), rgba(10, 10, 10, 0.95)), url('https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?q=80&w=2000&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(18, 18, 18, 0.95);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            border: 1px solid #1a1a1a;
+            backdrop-filter: blur(5px);
+        }
+
+        .header {
+            background: rgba(15, 15, 15, 0.9);
+            padding: 25px 30px;
+            border-bottom: 1px solid #1a1a1a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* --- التعديل الجديد: ستايل للصورة المضافة في الهيدر --- */
+        .header-logo {
+            height: 50px; /* حجم مناسب للهيدر */
+            width: auto;
+            margin-bottom: 15px; /* مسافة بين اللوجو والعنوان */
+            /* إضافة توهج خفيف بنفس لون التصميم لدمجها */
+            filter: drop-shadow(0 0 8px rgba(217, 70, 166, 0.6));
+        }
+        /* --------------------------------------------------- */
+
+        .header h1 {
+            font-size: 1.8em;
+            color: #fff;
+            margin-bottom: 5px;
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 30px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #d946a6;
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            color: #888;
+        }
+
+        /* ... باقي الـ CSS كما هو تماماً ... */
+        .content {
+            display: grid;
+            grid-template-columns: 35% 65%;
+            min-height: 650px;
+        }
+
+        .sidebar {
+            background: rgba(22, 22, 22, 0.6);
+            padding: 25px;
+            border-right: 1px solid #1a1a1a;
+            overflow-y: auto;
+            max-height: 650px;
+        }
+
+        .main {
+            background: rgba(26, 26, 26, 0.6);
+            padding: 25px;
+            overflow-y: auto;
+            max-height: 650px;
+        }
+
+        .section-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #d946a6;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: 500;
+            color: #c0c0c0;
+            font-size: 0.9em;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            background: #2a2a2a;
+            border: 1px solid #3a3a3a;
+            border-radius: 6px;
+            color: #e0e0e0;
+            font-size: 0.9em;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #d946a6;
+            background: #252525;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 70px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 22px;
+        }
+
+        button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9em;
+        }
+
+        .btn-add {
+            background: #d946a6;
+            color: #fff;
+            border: 1px solid #c41e9e;
+        }
+
+        .btn-add:hover {
+            background: #e956b6;
+        }
+
+        .btn-reset {
+            background: #2a2a2a;
+            color: #aaa;
+            border: 1px solid #3a3a3a;
+        }
+
+        .btn-reset:hover {
+            background: #333;
+        }
+
+        .btn-action {
+            width: 100%;
+            margin-top: 10px;
+            background: #2a2a2a;
+            color: #c0c0c0;
+            border: 1px solid #3a3a3a;
+        }
+
+        .btn-action:hover {
+            background: #333;
+            border-color: #d946a6;
+            color: #d946a6;
+        }
+
+        .search-section {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #2a2a2a;
+        }
+
+        .search-input {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .search-input input {
+            flex: 1;
+        }
+
+        .btn-search {
+            padding: 10px 16px;
+            background: #d946a6;
+            color: #fff;
+            border: 1px solid #c41e9e;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .severity-filter {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .severity-btn {
+            padding: 8px 10px;
+            border: 1px solid #3a3a3a;
+            background: #2a2a2a;
+            color: #888;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.85em;
+        }
+
+        .severity-btn.active {
+            color: #fff;
+            border-color: #d946a6;
+            background: #d946a6;
+        }
+
+        .queue-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #2a2a2a;
+        }
+
+        .queue-stat {
+            text-align: center;
+            padding: 10px;
+            background: #252525;
+            border-radius: 6px;
+        }
+
+        .queue-stat-number {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #d946a6;
+        }
+
+        .queue-stat-label {
+            font-size: 0.75em;
+            color: #666;
+        }
+
+        .patient-card {
+            background: #252525;
+            border: 1px solid #2a2a2a;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 12px;
+            display: flex;
+            gap: 12px;
+        }
+
+        .patient-card:hover {
+            border-color: #d946a6;
+            background: #2a2a2a;
+        }
+
+        .severity-indicator {
+            width: 3px;
+            height: 70px;
+            border-radius: 3px;
+            background: #d946a6;
+        }
+
+        .patient-details {
+            flex: 1;
+        }
+
+        .patient-name {
+            font-weight: 600;
+            color: #e0e0e0;
+            font-size: 0.95em;
+            margin-bottom: 5px;
+        }
+
+        .patient-meta {
+            font-size: 0.85em;
+            color: #888;
+            display: flex;
+            gap: 15px;
+            margin-bottom: 8px;
+        }
+
+        .patient-condition {
+            font-size: 0.85em;
+            color: #a0a0a0;
+            background: #1a1a1a;
+            padding: 6px 10px;
+            border-radius: 4px;
+            border-left: 2px solid #d946a6;
+        }
+
+        .severity-tag {
+            font-size: 0.75em;
+            padding: 3px 8px;
+            background: #3a3a3a;
+            border-radius: 4px;
+            color: #d946a6;
+            font-weight: 500;
+        }
+
+        .btn-attend {
+            background: #d946a6;
+            color: #fff;
+            border: 1px solid #c41e9e;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.85em;
+            white-space: nowrap;
+        }
+
+        .btn-attend:hover {
+            background: #e956b6;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #555;
+            padding: 50px 20px;
+            font-size: 0.95em;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            border-radius: 6px;
+            color: #ffffff;
+            font-weight: 500;
+            animation: slideIn 0.3s ease;
+            z-index: 1000;
+        }
+
+        .notification.success {
+            background: #d946a6;
+        }
+
+        .notification.error {
+            background: #666;
+        }
+
+        .notification.info {
+            background: #555;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(400px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @media (max-width: 1024px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+            .sidebar, .main {
+                max-height: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div>
+                <img src="https://cdn-icons-png.flaticon.com/512/2966/2966334.png" alt="Hospital Logo" class="header-logo">
+                <h1>Hospital Queue Management</h1>
+                <p style="color: #d946a6; font-size: 0.9em;">Priority-Based Patient Management System</p>
+            </div>
+            <div class="header-stats">
+                <div class="stat">
+                    <div class="stat-number" id="totalPatients">0</div>
+                    <div class="stat-label">Total Patients</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number" id="criticalCount">0</div>
+                    <div class="stat-label">Critical</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="sidebar">
+                <div class="section-title">Patient Registration</div>
+                
+                <form id="patientForm">
+                    <div class="form-group">
+                        <label for="patientName">Patient Name</label>
+                        <input type="text" id="patientName" required placeholder="Full name">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="patientAge">Age</label>
+                        <input type="number" id="patientAge" min="1" max="150" required placeholder="Age in years">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="patientCondition">Medical Condition</label>
+                        <textarea id="patientCondition" required placeholder="Describe the condition"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="patientSeverity">Severity Level</label>
+                        <select id="patientSeverity" required>
+                            <option value="">Select severity...</option>
+                            <option value="1">Critical</option>
+                            <option value="2">High</option>
+                            <option value="3">Medium</option>
+                            <option value="4">Low</option>
+                        </select>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="submit" class="btn-add">Add Patient</button>
+                        <button type="reset" class="btn-reset">Clear</button>
+                    </div>
+                </form>
+
+                <button class="btn-action" onclick="exportData()">📥 Export JSON</button>
+                <button class="btn-action" onclick="clearAllData()">🗑️ Clear All</button>
+
+                <input type="file" id="importFile" accept=".json" style="display: none;">
+            </div>
+
+            <div class="main">
+                <div class="section-title">Patient Queue</div>
+
+                <div class="search-section">
+                    <div class="search-input">
+                        <input type="text" id="searchInput" placeholder="Search by name...">
+                        <button type="button" class="btn-search" onclick="searchPatient()">Search</button>
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 8px; font-size: 0.85em;">Filter</label>
+                        <div class="severity-filter">
+                            <button type="button" class="severity-btn" onclick="filterBySeverity(1)">Critical</button>
+                            <button type="button" class="severity-btn" onclick="filterBySeverity(2)">High</button>
+                            <button type="button" class="severity-btn" onclick="filterBySeverity(3)">Medium</button>
+                            <button type="button" class="severity-btn" onclick="filterBySeverity(4)">Low</button>
+                            <button type="button" class="severity-btn" onclick="loadAllPatients()" style="grid-column: 1/-1;">Show All</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="queue-stats">
+                    <div class="queue-stat">
+                        <div class="queue-stat-number" id="queueCount">0</div>
+                        <div class="queue-stat-label">In Queue</div>
+                    </div>
+                    <div class="queue-stat">
+                        <div class="queue-stat-number" id="highCount">0</div>
+                        <div class="queue-stat-label">High</div>
+                    </div>
+                    <div class="queue-stat">
+                        <div class="queue-stat-number" id="mediumCount">0</div>
+                        <div class="queue-stat-label">Medium</div>
+                    </div>
+                    <div class="queue-stat">
+                        <div class="queue-stat-number" id="lowCount">0</div>
+                        <div class="queue-stat-label">Low</div>
+                    </div>
+                </div>
+
+                <div id="queueContainer">
+                    <div class="empty-message">No patients in queue</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ... (نفس السكريبت السابق بدون تغيير) ...
+        const API_URL = 'http://localhost:3000/api';
+
+        function showNotification(message, type = 'success') {
+            const notif = document.createElement('div');
+            notif.className = `notification ${type}`;
+            notif.textContent = message;
+            document.body.appendChild(notif);
+            setTimeout(() => notif.remove(), 3000);
+        }
+
+        function getSeverityText(severity) {
+            const map = { 1: 'Critical', 2: 'High', 3: 'Medium', 4: 'Low' };
+            return map[severity];
+        }
+
+        async function loadAllPatients() {
+            try {
+                const response = await fetch(`${API_URL}/patients`);
+                const data = await response.json();
+                displayPatients(data.patients);
+                updateStats(data.stats);
+                document.querySelectorAll('.severity-btn').forEach(btn => btn.classList.remove('active'));
+            } catch (err) {
+                showNotification('Error loading patients', 'error');
+            }
+        }
+
+        function displayPatients(patients) {
+            const container = document.getElementById('queueContainer');
+            if (!patients || patients.length === 0) {
+                container.innerHTML = '<div class="empty-message">No patients in queue</div>';
+                return;
+            }
+
+            container.innerHTML = patients.map((p, i) => `
+                <div class="patient-card">
+                    <div class="severity-indicator"></div>
+                    <div class="patient-details" style="flex: 1;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                            <div>
+                                <div class="patient-name">${i + 1}. ${p.name}</div>
+                                <div class="patient-meta">
+                                    <span>ID: ${p.patientID}</span>
+                                    <span>Age: ${p.age}</span>
+                                </div>
+                            </div>
+                            <div class="severity-tag">${getSeverityText(p.severity)}</div>
+                        </div>
+                        <div class="patient-condition">${p.condition}</div>
+                    </div>
+                    <button type="button" class="btn-attend" onclick="attendPatient()">Attend</button>
+                </div>
+            `).join('');
+        }
+
+        function updateStats(stats) {
+            document.getElementById('totalPatients').textContent = stats.total;
+            document.getElementById('criticalCount').textContent = stats.critical;
+            document.getElementById('queueCount').textContent = stats.total;
+            document.getElementById('highCount').textContent = stats.high;
+            document.getElementById('mediumCount').textContent = stats.medium;
+            document.getElementById('lowCount').textContent = stats.low;
+        }
+
+        document.getElementById('patientForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                name: document.getElementById('patientName').value.trim(),
+                age: parseInt(document.getElementById('patientAge').value),
+                condition: document.getElementById('patientCondition').value.trim(),
+                severity: parseInt(document.getElementById('patientSeverity').value)
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/patients`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                showNotification(result.message || 'Patient added', 'success');
+                document.getElementById('patientForm').reset();
+                loadAllPatients();
+            } catch (err) {
+                showNotification('Error adding patient', 'error');
+            }
+        });
+
+        async function attendPatient() {
+            try {
+                const response = await fetch(`${API_URL}/patients/attend`, { method: 'DELETE' });
+                const result = await response.json();
+                showNotification(result.message, 'info');
+                loadAllPatients();
+            } catch (err) {
+                showNotification('Error attending patient', 'error');
+            }
+        }
+
+        async function searchPatient() {
+            const term = document.getElementById('searchInput').value.trim();
+            if (!term) {
+                loadAllPatients();
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/patients/search/${term}`);
+                if (!response.ok) throw new Error('Not found');
+                const data = await response.json();
+                displayPatients([data.patient]);
+            } catch (err) {
+                showNotification('Patient not found', 'error');
+            }
+        }
+
+        async function filterBySeverity(severity) {
+            try {
+                const response = await fetch(`${API_URL}/patients/filter/${severity}`);
+                const data = await response.json();
+                displayPatients(data.patients);
+                document.querySelectorAll('.severity-btn').forEach(btn => btn.classList.remove('active'));
+                event.target.classList.add('active');
+            } catch (err) {
+                showNotification('Error filtering', 'error');
+            }
+        }
+
+        async function exportData() {
+            try {
+                const response = await fetch(`${API_URL}/export`);
+                const data = await response.json();
+                const json = JSON.stringify(data, null, 2);
+                const blob = new Blob([json], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'hospital_queue_' + Date.now() + '.json';
+                a.click();
+                URL.revokeObjectURL(url);
+                showNotification('Data exported', 'success');
+            } catch (err) {
+                showNotification('Export failed', 'error');
+            }
+        }
+
+        async function clearAllData() {
+            if (!confirm('Clear all patient data? This cannot be undone.')) return;
+            try {
+                await fetch(`${API_URL}/clear`, { method: 'DELETE' });
+                loadAllPatients();
+                showNotification('All data cleared', 'info');
+            } catch (err) {
+                showNotification('Clear failed', 'error');
+            }
+        }
+
+        document.getElementById('searchInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') searchPatient();
+        });
+
+        // Load initial data
+        loadAllPatients();
+    </script>
+</body>
+</html>
